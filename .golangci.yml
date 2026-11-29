@@ -8,3 +8,9 @@ linters:
     - govet
     - errcheck
     - staticcheck
+  exclusions:
+    generated: strict
+    rules:
+      - linters:
+          - revive
+        text: 'should have (a package )?comment'
