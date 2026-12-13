@@ -12,10 +12,13 @@ import (
 type UserRepository interface {
 	CreateUser(ctx context.Context, user *domain.User) error
 	GetUserByEmail(ctx context.Context, email string) (*domain.User, error)
+	GetUserByID(ctx context.Context, id uuid.UUID) (*domain.User, error)
 }
 
 type SessionsRepository interface {
 	SaveSession(ctx context.Context, token string, session *domain.RefreshSession) error
+	DeleteSession(ctx context.Context, token string) error
+	GetSession(ctx context.Context, token string) (*domain.RefreshSession, error)
 }
 
 type PasswordHasher interface {
@@ -97,6 +100,39 @@ func (s *AuthService) Login(ctx context.Context, email, password string) (*domai
 	err = s.passwordHasher.ComparePassword(user.PasswordHash, password)
 	if err != nil {
 		return nil, fmt.Errorf("op: %s, %w", op, domain.ErrInvalidCredentials)
+	}
+	tokenPair, err := s.issueTokenPair(ctx, user.ID)
+	if err != nil {
+		return nil, fmt.Errorf("op: %s, %w", op, err)
+	}
+	return tokenPair, nil
+}
+
+func (s *AuthService) Logout(ctx context.Context, refreshToken string) error {
+	const op = "service.AuthService.Logout"
+	err := s.sessionsRepository.DeleteSession(ctx, refreshToken)
+	if err != nil {
+		return fmt.Errorf("op: %s, %w", op, err)
+	}
+	return nil
+}
+
+func (s *AuthService) Refresh(ctx context.Context, refreshToken string) (*domain.TokenPair, error) {
+	const op = "service.AuthService.Refresh"
+	session, err := s.sessionsRepository.GetSession(ctx, refreshToken)
+	if err != nil {
+		return nil, fmt.Errorf("op: %s, %w", op, err)
+	}
+	if time.Now().After(session.ExpiresAt) {
+		_ = s.sessionsRepository.DeleteSession(ctx, refreshToken)
+		return nil, fmt.Errorf("op: %s, %w", op, domain.ErrSessionExpired)
+	}
+	if err := s.sessionsRepository.DeleteSession(ctx, refreshToken); err != nil {
+		return nil, fmt.Errorf("op: %s, %w", op, err)
+	}
+	user, err := s.userRepository.GetUserByID(ctx, session.UserID)
+	if err != nil {
+		return nil, fmt.Errorf("op: %s, %w", op, err)
 	}
 	tokenPair, err := s.issueTokenPair(ctx, user.ID)
 	if err != nil {
