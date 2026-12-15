@@ -127,11 +127,11 @@ func (s *AuthService) Refresh(ctx context.Context, refreshToken string) (*domain
 		_ = s.sessionsRepository.DeleteSession(ctx, refreshToken)
 		return nil, fmt.Errorf("op: %s, %w", op, domain.ErrSessionExpired)
 	}
-	if err := s.sessionsRepository.DeleteSession(ctx, refreshToken); err != nil {
-		return nil, fmt.Errorf("op: %s, %w", op, err)
-	}
 	user, err := s.userRepository.GetUserByID(ctx, session.UserID)
 	if err != nil {
+		return nil, fmt.Errorf("op: %s, %w", op, err)
+	}
+	if err := s.sessionsRepository.DeleteSession(ctx, refreshToken); err != nil {
 		return nil, fmt.Errorf("op: %s, %w", op, err)
 	}
 	tokenPair, err := s.issueTokenPair(ctx, user.ID)
