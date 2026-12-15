@@ -1,7 +1,7 @@
 include .env
 export
 DB_URL=postgres://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@localhost:$(POSTGRES_PORT)/$(POSTGRES_DB)?sslmode=disable
-.PHONY: lint, up, down, migrate-up, migrate-down, proto-gen, test
+.PHONY: lint, up, down, migrate-up, migrate-down, proto-gen, test, build
 lint:
 	golangci-lint run
 up:
@@ -21,3 +21,6 @@ proto-gen:
     		api/proto/auth/v1/auth.proto
 test:
 	go test -v -race ./...
+build:
+	go build ./internal/auth/delivery/grpc/...
+	golangci-lint run ./internal/auth/delivery/grpc/...
