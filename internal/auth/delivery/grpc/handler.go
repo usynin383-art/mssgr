@@ -22,6 +22,12 @@ type Handler struct {
 	AuthService AuthService
 }
 
+func NewHandler(authService AuthService) *Handler {
+	return &Handler{
+		AuthService: authService,
+	}
+}
+
 func (h *Handler) Register(ctx context.Context, req *authv1.RegisterRequest) (*authv1.RegisterResponse, error) {
 	if req.GetEmail() == "" {
 		return nil, status.Error(codes.InvalidArgument, "email is required")
