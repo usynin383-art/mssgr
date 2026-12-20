@@ -26,5 +26,38 @@ services:
       interval: 5s
       timeout: 5s
       retries: 5
+  auth:
+    build: 
+      context: .
+      dockerfile: build/auth/Dockerfile
+    container_name: auth
+    env_file:
+      - .env
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      REDIS_HOST: redis
+    ports: ["${GRPC_PORT:-50051}:50051"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+  migrate:
+    image: kukymbr/goose-docker:3.24.1
+    container_name: migrate
+    environment:
+      GOOSE_DRIVER: postgres
+      GOOSE_DBSTRING: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}?sslmode=disable
+      GOOSE_COMMAND: up
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+    volumes: 
+      - ./migrations:/migrations:ro
 volumes:
   pg_data:
