@@ -1,7 +1,7 @@
 include .env
 export
 DB_URL=postgres://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@localhost:$(POSTGRES_PORT)/$(POSTGRES_DB)?sslmode=disable
-.PHONY: lint, up, down, migrate-up, migrate-down, proto-gen, test, build
+.PHONY: lint, up, down, migrate-up, migrate-down, proto-gen, test, build, docker-build-auth
 lint:
 	golangci-lint run
 up:
@@ -23,4 +23,5 @@ test:
 	go test -v -race ./...
 build:
 	go build ./...
-
+docker-build-auth:
+	docker build -f build/auth/Dockerfile -t mssgr-auth:latest .пщ
