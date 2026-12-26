@@ -24,11 +24,12 @@ type Message struct {
 
 type Chat struct {
 	ID          uuid.UUID
-	ChatType    ChatType
+	Type        ChatType
 	Title       string
 	LastMessage *Message
 	UnreadCount int
 	UpdatedAt   time.Time
+	CreatedAt   time.Time
 }
 
 type MemberRole int16
