@@ -63,7 +63,9 @@ func (r *MessageRepository) GetMessages(ctx context.Context, chatID uuid.UUID, b
 	if limit <= 0 {
 		limit = 50
 	}
-
+	if limit > 100 {
+		limit = 100
+	}
 	var rows pgx.Rows
 	var err error
 
