@@ -87,6 +87,15 @@ func TestRepository(t *testing.T) {
 		isMember, err = chatRepo.IsMember(t.Context(), groupChat.ID, u3)
 		require.NoError(t, err)
 		assert.False(t, isMember)
+
+		memberIDs, err := chatRepo.GetChatMemberIDs(t.Context(), groupChat.ID)
+		require.NoError(t, err)
+		assert.ElementsMatch(t, []uuid.UUID{u1, u2}, memberIDs)
+
+		emptyMembers, err := chatRepo.GetChatMemberIDs(ctx, uuid.New())
+		require.NoError(t, err)
+		assert.Empty(t, emptyMembers)
+
 	})
 	t.Run("GetUserChats and UpdateLastRead", func(t *testing.T) {
 		u1 := uuid.New()

@@ -181,3 +181,27 @@ func (r *ChatRepository) GetUserChats(ctx context.Context, userID uuid.UUID) ([]
 
 	return chats, nil
 }
+func (r *ChatRepository) GetChatMemberIDs(ctx context.Context, chatID uuid.UUID) ([]uuid.UUID, error) {
+	const op = "postgres.ChatRepository.GetChatMemberIDs"
+
+	rows, err := r.pool.Query(ctx, "SELECT user_id FROM chat_members WHERE chat_id = $1", chatID)
+	if err != nil {
+		return nil, fmt.Errorf("op: %s, %w", op, err)
+	}
+	defer rows.Close()
+
+	var memberIDs []uuid.UUID
+
+	for rows.Next() {
+		var id uuid.UUID
+		err = rows.Scan(&id)
+		if err != nil {
+			return nil, fmt.Errorf("op: %s, %w", op, err)
+		}
+		memberIDs = append(memberIDs, id)
+	}
+	if err = rows.Err(); err != nil {
+		return nil, fmt.Errorf("op: %s, %w", op, err)
+	}
+	return memberIDs, nil
+}
